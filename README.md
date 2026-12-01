@@ -5,6 +5,14 @@
 Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.rust-lang.org/).
 
 <!--- benchmarking table --->
+## Benchmarks
+
+| Day | Part 1 | Part 2 |
+| :---: | :---: | :---:  |
+| [Day 1](./src/bin/01.rs) | `102.8µs` | `106.0µs` |
+
+**Total: 0.21ms**
+<!--- benchmarking table --->
 
 Minimal effort is put into these benchmarks, I just use cargo time on my laptop.
 
