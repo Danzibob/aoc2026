@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use nohash_hasher::IntSet;
 
 advent_of_code::solution!(2);
 
@@ -62,8 +62,10 @@ pub fn part_two(input: &str) -> Option<u64> {
     let n = input_trimmed.len();
     let mut unique_waypoints = input_trimmed
         .chars()
-        .collect::<HashSet<char>>()
+        .map(|c| c as u32)
+        .collect::<IntSet<u32>>()
         .into_iter()
+        .map(|n| char::from_u32(n).unwrap())
         .collect::<Vec<char>>();
     unique_waypoints.sort_by_key(|&c| GROUP_SIZE - to_int(c).unwrap());
     let s = unique_waypoints.len();

@@ -1,4 +1,4 @@
-use advent_of_code::template::commands::{all, download, read, scaffold, solve, time};
+use advent_of_code::template::commands::{all, download, flame, read, scaffold, solve, time};
 use args::{AppArguments, parse};
 
 #[cfg(feature = "today")]
@@ -31,6 +31,9 @@ mod args {
         All {
             release: bool,
         },
+        Flame {
+            day: Day,
+        },
         Time {
             all: bool,
             day: Option<Day>,
@@ -57,6 +60,9 @@ mod args {
                     store,
                 }
             }
+            Some("flame") => AppArguments::Flame {
+                day: args.free_from_str()?,
+            },
             Some("download") => AppArguments::Download {
                 day: args.free_from_str()?,
             },
@@ -104,6 +110,7 @@ fn main() {
         Ok(args) => match args {
             AppArguments::All { release } => all::handle(release),
             AppArguments::Time { day, all, store } => time::handle(day, all, store),
+            AppArguments::Flame { day } => flame::handle(day),
             AppArguments::Download { day } => download::handle(day),
             AppArguments::Read { day } => read::handle(day),
             AppArguments::Scaffold {

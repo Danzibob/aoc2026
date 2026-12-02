@@ -10,9 +10,9 @@ Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.
 | Day | Part 1 | Part 2 |
 | :---: | :---: | :---:  |
 | [Day 1](./src/bin/01.rs) | `102.8µs` | `106.0µs` |
-| [Day 2](./src/bin/02.rs) | `7.8µs` | `13.4µs` |
+| [Day 2](./src/bin/02.rs) | `8.6µs` | `4.5µs` |
 
-**Total: 0.23ms**
+**Total: 0.22ms**
 <!--- benchmarking table --->
 
 Minimal effort is put into these benchmarks, I just use cargo time on my laptop.
@@ -133,6 +133,37 @@ The `cargo time` command allows you to benchmark your code and store timings in 
 By default, `cargo time` does not write to the readme. In order to do so, append the `--store` flag: `cargo time --store`.
 
 > Please note that these are not _scientific_ benchmarks, understand them as a fun approximation. 😉 Timings, especially in the microseconds range, might change a bit between invocations.
+
+### ➡️ Profile a solution with a flamegraph
+
+```sh
+# example: `cargo flame 01`
+cargo flame <day>
+
+# output:
+# <...cargo build and perf output...>
+# 🔥 Wrote flamegraph to "target/flamegraph/01.svg".
+```
+
+Open the SVG in a browser. It is interactive: click a frame to zoom into it.
+
+This needs `perf` and [`cargo-flamegraph`](https://github.com/flamegraph-rs/flamegraph):
+
+```sh
+sudo pacman -S perf   # or your distro's equivalent
+cargo install flamegraph
+```
+
+Under the hood it runs `cargo flamegraph --profile dhat --bin <day> -- --time`:
+
+- `--profile dhat` is release mode plus debug line tables, so frames show real function names.
+- `--time` makes the runner loop each part for about a second. Without it, solutions that finish in microseconds give perf too few samples to draw a useful graph.
+
+Tips:
+
+- If perf fails with a permissions error, run `sudo sysctl kernel.perf_event_paranoid=1`.
+- Small functions are often inlined in release builds, so their time shows up under whatever called them. Mark a function `#[inline(never)]` temporarily to see it as its own frame.
+- Both parts are profiled together; they appear under separate `part_one` / `part_two` frames.
 
 ### ➡️ Run all tests
 
