@@ -14,24 +14,26 @@ fn to_int(c: char) -> Option<usize> {
 
 const GROUP_SIZE: usize = 6;
 
+fn travel<T: Iterator<Item = char>>(input: T) -> usize {
+    input.fold(0, |acc: usize, c: char| {
+        let current_waypoint = acc % GROUP_SIZE;
+        let next_waypoint = to_int(c).unwrap();
+        // Check if we're skipping to the next group
+        if next_waypoint <= current_waypoint {
+            acc + GROUP_SIZE - (current_waypoint - next_waypoint)
+        } else {
+            acc + next_waypoint - current_waypoint
+        }
+    })
+}
+
 pub fn part_one(input: &str) -> Option<u64> {
     // Within group:            Out of group:
     // 012345012345 (1 -> 5)    012345012345 (5 -> 1)
     //  ^   ^   (4)                  ^ ^ (2)
     // Add dest - current       Add (groupsize - (current-dest))
 
-    let mut distance = 0;
-    input.trim().chars().for_each(|c| {
-        let current_waypoint = distance % GROUP_SIZE;
-        let next_waypoint = to_int(c).unwrap();
-        // Check if we're skipping to the next group
-        if next_waypoint <= current_waypoint {
-            distance += GROUP_SIZE - (current_waypoint - next_waypoint);
-        } else {
-            distance += next_waypoint - current_waypoint;
-        }
-    });
-    Some(distance as u64)
+    Some(travel(input.trim().chars()) as u64)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
@@ -59,8 +61,7 @@ pub fn part_two(input: &str) -> Option<u64> {
 
     let mut waypoints = input.trim().chars().collect::<Vec<char>>();
     waypoints.sort_by_cached_key(|&c| GROUP_SIZE - to_int(c).unwrap());
-    // We want descending order(red first)
-    part_one(&(waypoints.iter().cloned().collect::<String>() + "\n"))
+    Some(travel(waypoints.into_iter()) as u64)
 }
 
 #[cfg(test)]
