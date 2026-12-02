@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 advent_of_code::solution!(2);
 
 fn to_int(c: char) -> Option<usize> {
@@ -56,12 +58,16 @@ pub fn part_two(input: &str) -> Option<u64> {
     // len(rybryb) - len(ryb) = 3
     // 6(3) + 14 = 32
 
-    // Alteratively we could just sort the list and run the whole
-    // thing through part1 which seems easier so imma do that
-
-    let mut waypoints = input.trim().chars().collect::<Vec<char>>();
-    waypoints.sort_by_cached_key(|&c| GROUP_SIZE - to_int(c).unwrap());
-    Some(travel(waypoints.into_iter()) as u64)
+    let input_trimmed = input.trim();
+    let n = input_trimmed.len();
+    let mut unique_waypoints = input_trimmed
+        .chars()
+        .collect::<HashSet<char>>()
+        .into_iter()
+        .collect::<Vec<char>>();
+    unique_waypoints.sort_by_key(|&c| GROUP_SIZE - to_int(c).unwrap());
+    let s = unique_waypoints.len();
+    Some((6 * (n - s) + travel(unique_waypoints.into_iter())) as u64)
 }
 
 #[cfg(test)]
