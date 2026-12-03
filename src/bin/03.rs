@@ -58,6 +58,12 @@ pub fn part_two(input: &str) -> Option<u64> {
         })
         .collect::<Vec<_>>();
 
+    // Also parse into a Vec<Vec<bool>> for eacy membership checks
+    let trees_bool = input
+        .lines()
+        .map(|line| line.trim().chars().map(|v| v == '#').collect::<Vec<bool>>())
+        .collect::<Vec<_>>();
+
     // println!("{trees:?}");
 
     let mut squares: u64 = 0;
@@ -65,26 +71,23 @@ pub fn part_two(input: &str) -> Option<u64> {
         for init_tree in init_row_trees {
             // we need to check this row and all rows above where x is less than this tree
             for (other_row, other_row_trees) in trees[0..(init_row)].iter().enumerate() {
-                for other_tree in other_row_trees {
-                    if other_tree < init_tree {
-                        continue;
-                    }
+                for other_tree in other_row_trees.iter().filter(|&x| x >= init_tree) {
                     let diff_right = other_tree - init_tree;
                     let diff_up = init_row - other_row;
                     // now we check if the 3rd and 4th trees exist
                     let third_row = init_row + diff_right;
                     let third_tree = init_tree + diff_up;
-                    let third_exists = trees
+                    let third_exists = trees_bool
                         .get(third_row)
-                        .is_some_and(|row| row.contains(&third_tree));
+                        .is_some_and(|row| row.get(third_tree).is_some_and(|t| *t));
                     if !third_exists {
                         continue;
                     }
                     let fourth_row = third_row - diff_up;
                     let fourth_tree = third_tree + diff_right;
-                    let fourth_exists = trees
+                    let fourth_exists = trees_bool
                         .get(fourth_row)
-                        .is_some_and(|row| row.contains(&fourth_tree));
+                        .is_some_and(|row| row.get(fourth_tree).is_some_and(|t| *t));
                     if !fourth_exists {
                         continue;
                     }
