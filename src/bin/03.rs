@@ -39,7 +39,62 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    // I _think_ we should be checking 2nd corners that are
+    // directly right, right and up, and directly up
+    // This means the other two corners won't underflow
+    // right 2 up 1 means the next corner is down 2 right 1
+    // and the last is right 2 up 1 from there
+
+    // parse into a vec of rows of tree coords  #.#
+    // e.g. [[0,2], [], [0,1,2]]  <---------->  ...
+    let trees = input //                        ###
+        .lines()
+        .map(|line| {
+            line.trim()
+                .chars()
+                .enumerate()
+                .filter_map(move |(i, v)| if v == '#' { Some(i) } else { None })
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+
+    // println!("{trees:?}");
+
+    let mut squares: u64 = 0;
+    for (init_row, init_row_trees) in trees.iter().enumerate() {
+        for init_tree in init_row_trees {
+            // we need to check this row and all rows above where x is less than this tree
+            for (other_row, other_row_trees) in trees[0..(init_row)].iter().enumerate() {
+                for other_tree in other_row_trees {
+                    if other_tree < init_tree {
+                        continue;
+                    }
+                    let diff_right = other_tree - init_tree;
+                    let diff_up = init_row - other_row;
+                    // now we check if the 3rd and 4th trees exist
+                    let third_row = init_row + diff_right;
+                    let third_tree = init_tree + diff_up;
+                    let third_exists = trees
+                        .get(third_row)
+                        .is_some_and(|row| row.contains(&third_tree));
+                    if !third_exists {
+                        continue;
+                    }
+                    let fourth_row = third_row - diff_up;
+                    let fourth_tree = third_tree + diff_right;
+                    let fourth_exists = trees
+                        .get(fourth_row)
+                        .is_some_and(|row| row.contains(&fourth_tree));
+                    if !fourth_exists {
+                        continue;
+                    }
+                    squares += 1;
+                }
+            }
+        }
+    }
+
+    Some(squares)
 }
 
 #[cfg(test)]
@@ -55,6 +110,6 @@ mod tests {
     #[test]
     fn test_part_two() {
         let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        assert_eq!(result, Some(5));
     }
 }
