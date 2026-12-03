@@ -27,9 +27,9 @@ pub fn part_one(input: &str) -> Option<u64> {
                 // Check the gap, then look in that row
                 let gap = tr - tl;
                 let btm_row = top_row + gap;
-                let both_corners_present = trees.get(btm_row).is_some_and(|row| {
-                    row.binary_search(tl).is_ok() && row.binary_search(tr).is_ok()
-                });
+                let both_corners_present = trees
+                    .get(btm_row)
+                    .is_some_and(|row| row.contains(tl) && row.contains(tr));
 
                 acc + u64::from(both_corners_present)
             });
