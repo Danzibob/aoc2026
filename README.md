@@ -12,8 +12,9 @@ Solutions for [Advent of Code](https://adventofcode.com/) in [Rust](https://www.
 | [Day 1](./src/bin/01.rs) | `102.8µs` | `106.0µs` |
 | [Day 2](./src/bin/02.rs) | `8.6µs` | `4.5µs` |
 | [Day 3](./src/bin/03.rs) | `155.0µs` | `738.7µs` |
+| [Day 4](./src/bin/04.rs) | `977.2µs` | `1.4ms` |
 
-**Total: 1.12ms**
+**Total: 3.49ms**
 <!--- benchmarking table --->
 
 Minimal effort is put into these benchmarks, I just use cargo time on my laptop.
