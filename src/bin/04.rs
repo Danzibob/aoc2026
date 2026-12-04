@@ -14,47 +14,54 @@ fn to_int(c: char) -> Option<usize> {
     }
 }
 
+fn check_barcode(barcode: &Vec<Option<usize>>) -> usize {
+    // For each possible length of instructions
+    'step_loop: for step in 1..barcode.len() {
+        // We collect each Nth character into a set
+        // if any set has > 1 element, there's a collision
+        // if there's no collisions, this step works
+        let mut chunks = barcode
+            .chunks(step)
+            .map(|chunk| chunk.iter())
+            .collect::<Vec<_>>();
+        // Iterate through all chunks at once
+        // checking for collisions for the chunks' nth values
+        for _i in 0..(chunks.get(0).unwrap().len()) {
+            let mut collisions: IntSet<usize> = Default::default();
+            let collided = chunks
+                .iter_mut()
+                .filter_map(|chunk| chunk.next().and_then(|v| *v))
+                .any(|value| collisions.insert(value) && collisions.len() > 1);
+            if collided {
+                continue 'step_loop; // This step can't work, back out
+            }
+        }
+        // println!("Step [{step}] has no collisions!");
+        return step;
+    }
+    // no shorter step size was found
+    return barcode.len();
+}
+
 pub fn part_one(input: &str) -> Option<u64> {
     let barcodes = input
         .lines()
         .map(|line| line.trim().chars().map(|c| to_int(c)).collect::<Vec<_>>());
 
-    let mut instructions: u64 = 0;
-    'barcode_loop: for barcode in barcodes {
-        'step_loop: for step in 1..barcode.len() {
-            // We collect each Nth character into a set
-            // if any set has > 1 element, there's a collision
-            // if there's no collisions, this step works
-            let mut chunks = barcode
-                .chunks(step)
-                .map(|chunk| chunk.iter())
-                .collect::<Vec<_>>();
-            for i in 0..(chunks.get(0)?.len()) {
-                let slot = chunks
-                    .iter_mut()
-                    .filter_map(|chunk| chunk.next().and_then(|v| *v))
-                    .collect::<IntSet<_>>();
-                if slot.len() > 1 {
-                    // print!("Step {step} can't work due to collision in phase {i}:");
-                    // println!("\tCollisions: {slot:?}");
-                    continue 'step_loop;
-                }
-            }
-            // println!("Step [{step}] has no collisions!");
-            instructions += step as u64;
-            continue 'barcode_loop;
-        }
-        let barcode_length = barcode.len();
-        // println!("No pattern, adding the full length [{barcode_length}]");
-        instructions += barcode_length as u64;
-    }
+    let total_instructions = barcodes
+        .map(|barcode| check_barcode(&barcode))
+        .sum::<usize>();
 
-    Some(instructions)
+    Some(total_instructions as u64)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let long_barcode = input.replace("\n", "");
-    part_one(&long_barcode)
+    let long_barcode = input
+        .replace("\n", "")
+        .chars()
+        .map(|c| to_int(c))
+        .collect::<Vec<_>>();
+    Some(check_barcode(&long_barcode) as u64)
 }
 
 #[cfg(test)]
