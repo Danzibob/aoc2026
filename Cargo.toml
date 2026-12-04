@@ -27,6 +27,7 @@ dhat = { version = "0.3.3", optional = true }
 grid = "1.0.0"
 nohash-hasher = "0.2.0"
 pico-args = "0.5.0"
+rayon = "1.12.0"
 regex = "1.12.2"
 tinyjson = "2.5.1"
 

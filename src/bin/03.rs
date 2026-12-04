@@ -1,3 +1,4 @@
+use rayon::prelude::*;
 advent_of_code::solution!(3);
 
 pub fn part_one(input: &str) -> Option<u64> {
@@ -65,39 +66,46 @@ pub fn part_two(input: &str) -> Option<u64> {
         .collect::<Vec<_>>();
 
     // println!("{trees:?}");
-
-    let mut squares: u64 = 0;
-    for (init_row, init_row_trees) in trees.iter().enumerate() {
-        for init_tree in init_row_trees {
-            // we need to check this row and all rows above where x is less than this tree
-            for (other_row, other_row_trees) in trees[0..(init_row)].iter().enumerate() {
-                for other_tree in other_row_trees.iter().filter(|&x| x >= init_tree) {
-                    let diff_right = other_tree - init_tree;
-                    let diff_up = init_row - other_row;
-                    // now we check if the 3rd and 4th trees exist
-                    let third_row = init_row + diff_right;
-                    let third_tree = init_tree + diff_up;
-                    let third_exists = trees_bool
-                        .get(third_row)
-                        .is_some_and(|row| row.get(third_tree).is_some_and(|t| *t));
-                    if !third_exists {
-                        continue;
+    let total_squares = trees
+        .par_iter()
+        .enumerate()
+        .map(|(init_row, init_row_trees)| {
+            init_row_trees
+                .iter()
+                .map(|init_tree| {
+                    let mut squares: u64 = 0;
+                    // we need to check this row and all rows above where x is less than this tree
+                    for (other_row, other_row_trees) in trees[0..(init_row)].iter().enumerate() {
+                        for other_tree in other_row_trees.iter().filter(|&x| x >= init_tree) {
+                            // Calculate where the corners are and check if there's trees there
+                            let diff_right = other_tree - init_tree;
+                            let diff_up = init_row - other_row;
+                            let third_row = init_row + diff_right;
+                            let third_tree = init_tree + diff_up;
+                            let third_exists = trees_bool
+                                .get(third_row)
+                                .is_some_and(|row| row.get(third_tree).is_some_and(|t| *t));
+                            if !third_exists {
+                                continue;
+                            }
+                            let fourth_row = third_row - diff_up;
+                            let fourth_tree = third_tree + diff_right;
+                            let fourth_exists = trees_bool
+                                .get(fourth_row)
+                                .is_some_and(|row| row.get(fourth_tree).is_some_and(|t| *t));
+                            if !fourth_exists {
+                                continue;
+                            }
+                            squares += 1;
+                        }
                     }
-                    let fourth_row = third_row - diff_up;
-                    let fourth_tree = third_tree + diff_right;
-                    let fourth_exists = trees_bool
-                        .get(fourth_row)
-                        .is_some_and(|row| row.get(fourth_tree).is_some_and(|t| *t));
-                    if !fourth_exists {
-                        continue;
-                    }
-                    squares += 1;
-                }
-            }
-        }
-    }
+                    squares
+                })
+                .sum::<u64>()
+        })
+        .sum::<u64>();
 
-    Some(squares)
+    Some(total_squares)
 }
 
 #[cfg(test)]
