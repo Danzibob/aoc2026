@@ -116,6 +116,8 @@ pub fn part_two(input: &str) -> Option<u64> {
         let post_union = reached.len();
         if pre_union == post_union {
             break;
+        } else {
+            println!("{post_union}");
         }
     }
 
